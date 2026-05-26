@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% block title %}WHU Weekend · 武大周末{% endblock %}
+
+{% block content %}
+
+<!-- Hero / 搜索区 - 收窄 -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="hero-title">这个周末去哪玩？</h1>
+                <p class="hero-subtitle">武大周边好去处 · 真实同学的推荐</p>
+                <form action="{{ url_for('index') }}" method="GET" class="search-form mb-3">
+                    <div class="input-group search-box">
+                        <input type="text" name="q" class="form-control search-input"
+                               placeholder="搜地点、美食、咖啡馆..." value="{{ query }}">
+                        <button class="btn btn-search" type="submit">搜索</button>
+                    </div>
+                </form>
+                {% if categories %}
+                <div class="category-tags">
+                    <a href="{{ url_for('index') }}" class="category-tag {% if not current_category %}active{% endif %}">全部</a>
+                    {% for cat in categories %}
+                    <a href="{{ url_for('index', category=cat) }}" class="category-tag {% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 推荐模块区 -->
+<section class="section-content" id="spots">
+    <div class="container">
+
+        {% if query or current_category %}
+        {# ── 搜索/筛选结果 ── #}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">
+                        {% if query %}搜索"{{ query }}"{% else %}{{ current_category }}{% endif %}
+                    </h2>
+                    <p class="section-subtitle">共找到 {{ spots|length }} 个地点</p>
+                </div>
+            </div>
+            {% if spots %}
+            <div class="row g-3">
+                {% for spot in spots %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state text-center">
+                <div class="empty-icon mb-2">📍</div>
+                <h5 class="text-secondary">没有找到相关地点</h5>
+                <p class="text-tertiary small">试试其他关键词或分类吧</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if not query and not current_category %}
+
+        {# ── 🔥 今日推荐 ── #}
+        {% if recmd.today %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">🔥 今日推荐</h2>
+                    <p class="section-subtitle">武大学生周末最常去</p>
+                </div>
+                <a href="#spots" class="module-more">查看全部 →</a>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.today %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 🤫 武大隐藏小店 ── #}
+        {% if recmd.hidden %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">🤫 隐藏小店</h2>
+                    <p class="section-subtitle">只有武大人才知道的宝藏</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.hidden %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 🌙 晚上去哪 ── #}
+        {% if recmd.night %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">🌙 晚上去哪</h2>
+                    <p class="section-subtitle">夜幕降临后的武大周边</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.night %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 💰 50元以内 ── #}
+        {% if recmd.cheap %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">💰 学生价</h2>
+                    <p class="section-subtitle">50元以内的周末选择</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.cheap %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 💑 情侣约会 ── #}
+        {% if recmd.couple %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">💑 情侣约会</h2>
+                    <p class="section-subtitle">武大情侣周末指南</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.couple %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 🚶 一个人散心 ── #}
+        {% if recmd.solo %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">🚶 一个人散心</h2>
+                    <p class="section-subtitle">适合独自放空的地方</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.solo %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 🚲 周末 citywalk ── #}
+        {% if recmd.citywalk %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">🚲 Citywalk</h2>
+                    <p class="section-subtitle">用脚步探索武汉</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.citywalk %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 📸 热门打卡地 ── #}
+        {% if recmd.hot %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">📸 热门打卡</h2>
+                    <p class="section-subtitle">武大人朋友圈出片密码</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for spot in recmd.hot %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# ── 全部地点（兜底） ── #}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">✨ 全部地点</h2>
+                    <p class="section-subtitle">所有周末好去处</p>
+                </div>
+            </div>
+            {% if spots %}
+            <div class="row g-3">
+                {% for spot in spots %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state text-center">
+                <div class="empty-icon mb-2">📍</div>
+                <h5 class="text-secondary">还没有地点哦</h5>
+                <p class="text-tertiary small">快来添加第一个周末好去处吧</p>
+            </div>
+            {% endif %}
+        </div>
+
+        {% endif %}
+
+        {% if is_favorites_page %}
+        <div class="module-section">
+            <div class="module-header">
+                <div>
+                    <h2 class="section-title">♥ 我的收藏</h2>
+                    <p class="section-subtitle">你收藏的宝藏地点</p>
+                </div>
+            </div>
+            {% if spots %}
+            <div class="row g-3">
+                {% for spot in spots %}
+                {% include 'includes/spot_card.html' %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state text-center">
+                <div class="empty-icon mb-2">♥</div>
+                <h5 class="text-secondary">还没有收藏</h5>
+                <p class="text-tertiary small">去首页探索武大周边好去处吧</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">去发现</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

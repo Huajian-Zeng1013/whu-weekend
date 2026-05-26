@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}注册 · WHU Weekend{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">W</div>
+            <h3>加入 WHU Weekend</h3>
+            <p>注册发现武大周边好去处</p>
+        </div>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <input type="text" name="username" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">邮箱</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <input type="password" name="password" class="form-control" required minlength="6">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">确认密码</label>
+                <input type="password" name="confirm" class="form-control" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-auth w-100 mb-3">注册</button>
+        </form>
+        <div class="auth-footer text-center">
+            <span class="text-secondary" style="font-size:0.88rem;">已有账号？</span>
+            <a href="{{ url_for('login') }}" class="auth-link">去登录</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

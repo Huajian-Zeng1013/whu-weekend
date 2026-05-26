@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════
+   WHU Weekend · 登录/注册页
+   简洁 · 白色卡片 · 取消渐变
+   ═══════════════════════════════════════════ */
+
+.auth-wrapper {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--bg);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow-md);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+}
+
+.auth-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin: 0 auto 0.85rem;
+}
+
+.auth-header h3 {
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 0.2rem;
+    color: var(--text-primary);
+}
+
+.auth-header p {
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+    margin-bottom: 0;
+}
+
+.auth-card .form-label {
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    margin-bottom: 0.3rem;
+}
+
+.auth-card .form-control {
+    border-radius: 8px;
+    padding: 0.6rem 0.85rem;
+    border: 1.5px solid var(--border);
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.1);
+}
+
+.btn-auth {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.15s ease;
+}
+
+.btn-auth:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.auth-link {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .auth-card { padding: 1.5rem 1.25rem; }
+}

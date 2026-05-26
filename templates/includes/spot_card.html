@@ -1,0 +1,50 @@
+<div class="col-lg-4 col-md-6 mb-3">
+    <a href="{{ url_for('spot_detail', spot_id=spot.id) }}" class="text-decoration-none">
+        <div class="card spot-card">
+            <div class="card-img-wrapper">
+                {% if spot.cover_image %}
+                <img src="{{ spot.cover_image }}" alt="{{ spot.name }}">
+                {% else %}
+                <div class="card-img-placeholder">
+                    <span>{{ spot.name[0] }}</span>
+                </div>
+                {% endif %}
+                <span class="card-category-badge">{{ spot.category }}</span>
+                {% if spot.rating > 0 %}
+                <span class="card-rating-badge">★ {{ spot.rating }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ spot.name }}</h5>
+
+                {% if spot.recommend %}
+                <div class="card-recommend">"{{ spot.recommend }}"</div>
+                {% endif %}
+
+                <div class="card-tags">
+                    {% if spot.price > 0 %}
+                    <span class="card-tag tag-money">💰 ¥{{ spot.price }}</span>
+                    {% endif %}
+                    {% if spot.suitable_time %}
+                    <span class="card-tag tag-time">
+                        {% if '晚上' in spot.suitable_time %}🌙 晚上{% elif '白天' in spot.suitable_time %}☀️ 白天{% else %}⏰ 全天{% endif %}
+                    </span>
+                    {% endif %}
+                    {% if spot.distance %}
+                    <span class="card-tag tag-dist">🚶 {{ spot.distance }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="card-text">{{ spot.description[:50] }}{% if spot.description|length > 50 %}...{% endif %}</p>
+
+                <div class="card-meta">
+                    <span class="card-meta-item">💬 {{ spot.review_count }}</span>
+                    <span class="card-meta-item">♥ {{ spot.favorite_count }}</span>
+                    {% if spot.mood %}
+                    <span class="card-meta-item" style="color: var(--text-tertiary);">{{ spot.mood.split(',')[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </a>
+</div>

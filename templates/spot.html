@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% block title %}{{ spot.name }} · WHU Weekend{% endblock %}
+
+{% block content %}
+
+<section class="detail-section">
+    <div class="container">
+        <!-- 面包屑 -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ spot.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- 图片区 -->
+            <div class="col-lg-7 mb-4">
+                <div class="detail-gallery">
+                    {% if spot.has_user_image %}
+                    <div class="position-relative overflow-hidden">
+                        <img src="{{ url_for('static', filename='uploads/' + spot.user_image) }}"
+                             class="d-block w-100" alt="{{ spot.name }}">
+                        <span class="card-category-badge">{{ spot.category }}</span>
+                    </div>
+                    {% elif spot.image_list() %}
+                    <div id="spotCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-indicators">
+                            {% for img in spot.image_list() %}
+                            <button type="button" data-bs-target="#spotCarousel" data-bs-slide-to="{{ loop.index0 }}"
+                                    class="{% if loop.first %}active{% endif %}"></button>
+                            {% endfor %}
+                        </div>
+                        <div class="carousel-inner rounded-3">
+                            {% for img in spot.image_list() %}
+                            <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                <img src="{{ img }}" class="d-block w-100" alt="{{ spot.name }}" style="height:400px;object-fit:cover;">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if spot.image_list()|length > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#spotCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#spotCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="detail-img-placeholder">
+                        <span>{{ spot.name[0] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if current_user.is_authenticated %}
+                <!-- 图片上传 -->
+                <div class="upload-card mt-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="upload-title mb-1">📷 上传照片</h6>
+                            <p class="upload-desc mb-0">分享你拍到的真实场景</p>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('imageInput').click()">
+                            选择图片
+                        </button>
+                    </div>
+                    <form action="{{ url_for('upload_image', spot_id=spot.id) }}" method="POST"
+                          enctype="multipart/form-data" id="uploadForm" class="d-none">
+                        <input type="file" name="image" id="imageInput"
+                               accept="image/png,image/jpg,image/jpeg,image/gif,image/webp"
+                               class="d-none">
+                    </form>
+                    <div id="uploadPreview" class="upload-preview mt-2"></div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 信息区 -->
+            <div class="col-lg-5 mb-4">
+                <div class="detail-info">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h1 class="detail-name">{{ spot.name }}</h1>
+                        {% if current_user.is_authenticated %}
+                        <button class="btn-fav {% if is_favorited %}favorited{% endif %}"
+                                data-spot-id="{{ spot.id }}" id="favBtn">
+                            <span id="favIcon">{% if is_favorited %}♥{% else %}♡{% endif %}</span>
+                            <span id="favText">{% if is_favorited %}已收藏{% else %}收藏{% endif %}</span>
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <span class="detail-badge">{{ spot.category }}</span>
+
+                    <div class="detail-rating">
+                        {% if spot.rating > 0 %}
+                        <span class="detail-stars">
+                            {% for i in range(5) %}
+                            <span class="star {% if i < spot.rating|int %}filled{% endif %}">★</span>
+                            {% endfor %}
+                        </span>
+                        <span class="detail-score">{{ spot.rating }}</span>
+                        <span class="detail-count">{{ spot.review_count }} 条点评 · {{ spot.favorite_count }} 收藏</span>
+                        {% else %}
+                        <span class="text-secondary">暂无评分</span>
+                        {% endif %}
+                    </div>
+
+                    {% if spot.price > 0 or spot.distance %}
+                    <div class="detail-meta-row">
+                        {% if spot.price > 0 %}
+                        <span><span class="icon">💰</span> 人均 ¥{{ spot.price }}</span>
+                        {% endif %}
+                        {% if spot.distance %}
+                        <span><span class="icon">📍</span> {{ spot.distance }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="detail-meta-row">
+                        <span><span class="icon">📌</span> {{ spot.address }}</span>
+                    </div>
+
+                    {% if spot.suitable_time or spot.mood %}
+                    <div class="detail-meta-row">
+                        {% if spot.suitable_time %}
+                        <span>🕐 {{ spot.suitable_time }}</span>
+                        {% endif %}
+                        {% if spot.mood %}
+                        <span>🎯 {{ spot.mood }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-3 pt-3" style="border-top: 1px solid var(--border-light);">
+                        <h6 class="section-label">简介</h6>
+                        <p class="text-secondary" style="font-size:0.9rem;">{{ spot.description }}</p>
+                    </div>
+
+                    {% if spot.recommend %}
+                    <div class="mt-3 pt-3" style="border-top: 1px solid var(--border-light);">
+                        <h6 class="section-label">同学推荐</h6>
+                        <p class="text-secondary" style="font-size:0.9rem; font-style: italic;">"{{ spot.recommend }}"</p>
+                    </div>
+                    {% endif %}
+
+                    {% if not current_user.is_authenticated %}
+                    <div class="login-hint mt-3">
+                        <p class="mb-1 small">登录后即可收藏和点评</p>
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">立即登录</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 点评区 -->
+        <div class="review-section mt-4">
+            <div class="row">
+                <div class="col-lg-7">
+                    <h3 class="section-title" style="font-size:1.15rem;font-weight:700;margin-bottom:1rem;">
+                        💬 点评 ({{ spot.review_count }})
+                    </h3>
+
+                    {% if current_user.is_authenticated %}
+                    <div class="review-card card mb-4">
+                        <div class="card-body">
+                            <h6 class="mb-3" style="font-size:0.9rem;">写点评</h6>
+                            <form action="{{ url_for('submit_review', spot_id=spot.id) }}" method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label small text-secondary">评分</label>
+                                    <div class="rating-input" id="ratingInput">
+                                        {% for i in range(1, 6) %}
+                                        <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}"
+                                               {% if i == 5 %}checked{% endif %} hidden>
+                                        {% endfor %}
+                                        <div class="star-selector">
+                                            {% for i in range(1, 6) %}
+                                            <label for="star{{ i }}" class="star-label" data-value="{{ i }}">☆</label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <textarea name="content" class="form-control" rows="3"
+                                              placeholder="分享你的体验..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">发表点评</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if reviews %}
+                    <div class="review-list">
+                        {% for review in reviews %}
+                        <div class="review-item card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="review-author">
+                                        <span class="review-avatar">
+                                            {{ review.author.username[0] | upper }}
+                                        </span>
+                                        <span class="fw-semibold" style="font-size:0.88rem;">{{ review.author.username }}</span>
+                                    </div>
+                                    <span class="small text-tertiary">
+                                        {{ review.created_at.strftime('%m-%d') }}
+                                    </span>
+                                </div>
+                                <div class="mb-2">
+                                    {% for i in range(5) %}
+                                    <span class="star-sm {% if i < review.rating %}filled{% endif %}">★</span>
+                                    {% endfor %}
+                                </div>
+                                <p class="review-content mb-0">{{ review.content }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-secondary small">暂无点评，来当第一个点评的人吧</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── 星级选择 ───────────────────────────
+    document.querySelectorAll('.star-label').forEach(function(label) {
+        label.addEventListener('click', function() {
+            var val = parseInt(this.dataset.value);
+            document.querySelectorAll('.star-label').forEach(function(s, idx) {
+                s.textContent = idx < val ? '★' : '☆';
+                s.style.color = idx < val ? '#FFD93D' : '#e8eaed';
+            });
+        });
+        label.addEventListener('mouseenter', function() {
+            var val = parseInt(this.dataset.value);
+            document.querySelectorAll('.star-label').forEach(function(s, idx) {
+                s.textContent = idx < val ? '★' : '☆';
+                s.style.color = idx < val ? '#FFD93D' : '#e8eaed';
+            });
+        });
+    });
+    document.querySelector('.rating-input')?.addEventListener('mouseleave', function() {
+        var checked = document.querySelector('input[name="rating"]:checked');
+        var val = checked ? parseInt(checked.value) : 5;
+        document.querySelectorAll('.star-label').forEach(function(s, idx) {
+            s.textContent = idx < val ? '★' : '☆';
+            s.style.color = idx < val ? '#FFD93D' : '#e8eaed';
+        });
+    });
+
+    // ── 图片上传预览 ───────────────────────
+    document.getElementById('imageInput')?.addEventListener('change', function(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var allowed = ['image/png', 'image/jpg', 'image/jpeg', 'image/gif', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+            showToast('只支持 PNG、JPG、JPEG、GIF、WebP 格式', 'danger');
+            this.value = '';
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('图片大小不能超过 5MB', 'danger');
+            this.value = '';
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var preview = document.getElementById('uploadPreview');
+            preview.innerHTML = '<div class="preview-item position-relative rounded-3">' +
+                '<img src="' + e.target.result + '" class="preview-img rounded-3">' +
+                '<div class="preview-overlay rounded-3">' +
+                '<span class="preview-text">点击上传</span>' +
+                '</div></div>';
+            preview.onclick = function() {
+                document.getElementById('uploadForm').classList.remove('d-none');
+                document.getElementById('uploadForm').submit();
+            };
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+{% endblock %}

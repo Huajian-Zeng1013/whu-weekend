@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.env
+
+# Database
+instance/
+*.db
+*.sqlite
+
+# IDE & editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code (local config only)
+.claude/
+
+# Project specific
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Large generated files
+图片1.jpeg
